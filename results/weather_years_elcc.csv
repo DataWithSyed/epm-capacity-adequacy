@@ -1,0 +1,7 @@
+resource,nameplate_mw,elcc_mw,elcc_pct,jackknife_min_pct,jackknife_max_pct,mean_cf_pct
+firm_1gw_perfect,1000.00,999.91,99.99,99.96,100.05,100.00
+wind_onshore_1gw,1000.00,24.26,2.43,2.37,2.61,20.22
+wind_offshore_1gw,1000.00,73.39,7.34,6.15,8.16,32.25
+solar_1gw,1000.00,3.81,0.38,0.32,0.47,8.29
+wind_onshore_10gw,10000.00,237.27,2.37,2.31,2.49,20.22
+solar_10gw,10000.00,38.30,0.38,0.28,0.45,8.29

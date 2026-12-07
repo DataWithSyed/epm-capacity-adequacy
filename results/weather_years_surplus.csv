@@ -1,0 +1,13 @@
+maintenance,derating_scale,imports_mw,load_shift_to_2_77h_mw
+flat,1.00,0.00,8637.54
+flat,1.00,5000.00,13637.24
+flat,0.90,0.00,603.79
+flat,0.90,5000.00,5604.40
+flat,0.80,0.00,-7258.76
+flat,0.80,5000.00,-2258.15
+maintenance_ASSUMED,1.00,0.00,7198.33
+maintenance_ASSUMED,1.00,5000.00,12198.03
+maintenance_ASSUMED,0.90,0.00,-781.40
+maintenance_ASSUMED,0.90,5000.00,4219.21
+maintenance_ASSUMED,0.80,0.00,-8621.06
+maintenance_ASSUMED,0.80,5000.00,-3621.37

@@ -55,18 +55,43 @@ Findings:
 | ![](figures/02_margin_vs_m0_bias.png) | ![](figures/03_lole_screen.png) |
 | Step-2 stack bias by margin bin (2026) and monthly margin vs bias | LOLE screen vs derating scale (no imports) |
 
+## v0.2.0: ten weather years, seasonal maintenance and ELCC
+
+v0.1.0 used one weather sample, the observed 2025-26 path. v0.2.0 replays **2015-2024 Energy-Charts load, wind and solar on the 2026 fleet**. Capacity factors use the installed stock interpolated within each year. The average level is re-anchored to 2023-25 public-series CFs (k: solar 0.816, offshore 0.873, onshore 1.000). The runs add an **ASSUMED** thermal maintenance profile, find the firm surplus against a **2.77 h/a calibration point** (the DE-LU reliability standard, used here as a reference level only, not as a compliance check), and compute **Garver ELCC**. Full method and caveats: [`docs/weather_years.md`](docs/weather_years.md).
+
+![LOLE by weather year and by month](figures/04_weather_year_lole.png)
+
+| 2026 fleet, no imports | flat | maintenance ASSUMED |
+|---|---:|---:|
+| Pooled LOLE, base deratings (h/a) | 0.000 | 0.003 (worst year 0.025) |
+| Pooled LOLE, deratings × 0.9 (h/a) | 1.86 | 4.52 |
+| Pooled LOLE, deratings × 0.8 (h/a) | 57.2 | 127.4 |
+| Flat load shift to 2.77 h/a, base deratings | **+8.6 GW** | **+7.2 GW** |
+| Flat load shift to 2.77 h/a, deratings × 0.9 | +0.6 GW | −0.8 GW |
+
+- The 2026 fleet clears all ten weather years at the base deratings, with about 7-9 GW of firm surplus on this isolated-zone screen. A 10 % availability shortfall removes that surplus, so **the conclusion depends on the derating assumption, not on the weather**.
+- At the calibrated system the weather year changes LOLE by a factor of about 20: 0.33 h in 2018 and 2021, against 6.98 h in 2015 and 6.69 h in 2023.
+- The ASSUMED maintenance profile moves the riskiest month from December/January to **November** and costs about 1.4 GW of surplus.
+- **Marginal ELCC**: onshore wind **2.4 %** of nameplate (jackknife 2.4-2.6 %), offshore **7.3 %** (6.1-8.2 %), solar **0.4 %** (0.3-0.5 %). A 1 GW perfectly firm block returns 999.9 MW as a sanity check.
+
+Validation: on the 2025 fleet, the weather years give a p99 residual load of 57.2-61.7 GW and a maximum of 64.4-69.5 GW. Observed 2025 values were 62.6 and 68.3 GW.
+
+![Garver ELCC](figures/05_elcc.png)
+
 ## How to run
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/run_analysis.py   # ~5 s, writes results/ and figures/
+python scripts/fetch_weather_years.py   # optional: re-fetch 2015-2024 Energy-Charts weather years (~2.5 min)
+python scripts/run_weather_years.py     # v0.2.0, ~85 s
 pytest -q
 ```
 
 ## Tests
 
-`pytest -q`: **11 passed**. The tests cover panel sanity, the residual-load identity, period labels, the step-2 join, duration curves, margin and period summaries, deratings capped at nameplate, the demonstrated-capacity quantile, **Monte Carlo vs exact capacity-outage convolution**, LOLE/EUE monotonicity in load and imports, EUE closed form vs brute force, and recovery of a known level shift by the H2-gap regression.
+`pytest -q`: **20 passed**. The 9 v0.2.0 tests cover weather-year completeness, CF bounds with stock interpolation, the load scaling and residual-load identity, the level correction, flat-maintenance draws equal to v0.1.0, maintenance only outside winter, LOLE monotonicity and the closed-form EUE, calibration to the target, and ELCC checks (firm = nameplate, zero = zero, off-peak-only resource ≈ 0). The original 11 tests cover panel sanity, the residual-load identity, period labels, the step-2 join, duration curves, margin and period summaries, deratings capped at nameplate, the demonstrated-capacity quantile, **Monte Carlo vs exact capacity-outage convolution**, LOLE/EUE monotonicity in load and imports, EUE closed form vs brute force, and recovery of a known level shift by the H2-gap regression.
 
 ## Assumptions
 
@@ -75,7 +100,7 @@ Every unobserved parameter is labelled **ASSUMED** in [`docs/assumptions.md`](do
 ## Limitations
 
 - The deratings are fleet-level **ASSUMED** screening values, not unit availability data. Energy-Charts installed gas (35.3 GW) includes industrial CHP whose output is mostly outside the public net-generation series, so nameplate margins overstate firm market capacity. The derating sweep and the demonstrated-capacity lower bound bracket this.
-- The LOLE screen uses the historical residual-load path (no weather resampling), independent unit outages, a time-invariant fleet (no seasonal maintenance) and no ramping or storage energy limits. It is **not** a probabilistic adequacy assessment and must not be compared with official reliability standards.
+- The v0.1.0 LOLE screen uses the historical residual-load path. v0.2.0 adds ten weather years and an ASSUMED maintenance profile, but outages are still independent, the fleet is otherwise time-invariant, the CFs are old-fleet CFs, and there are no ramping or storage energy limits. It is **not** a probabilistic adequacy assessment and must not be compared with official reliability standards.
 - Isolated zone: imports enter only as a flat allowance. Batteries get an ASSUMED 20 % capacity credit, because most Energy-Charts battery power is home storage with short duration.
 - 22 months of data and 3,673 H2 hours. The H2-gap regression is descriptive (hour FE, day-block bootstrap), not causal.
 
@@ -90,4 +115,4 @@ Next in the series: **step 5, `epm-price-forecast-benchmark`**.
 
 ## Data attribution and licence
 
-Code: MIT. Data: Energy-Charts.info (Fraunhofer ISE), public net generation, load, residual load, cross-border trade and installed power. DE-LU day-ahead prices come from Bundesnetzagentur | SMARD.de. All are **CC BY 4.0**. Only derived hourly panels are shipped; see `data/processed/README.md`.
+Code: MIT. Data: Energy-Charts.info (Fraunhofer ISE), public net generation (including the 2015-2024 weather years, v0.2.0), load, residual load, cross-border trade and installed power. DE-LU day-ahead prices come from Bundesnetzagentur | SMARD.de. All are **CC BY 4.0**. Only derived hourly panels are shipped; see `data/processed/README.md`.
